@@ -77,84 +77,112 @@ function PipelineNode({
 }) {
   const Icon = def.icon
   const { status } = state
-
-  const nodeBg =
-    status === "idle"  ? "oklch(0.16 0.008 270)" :
-    status === "error" ? "#EF444488"              :
-                         def.color
+  const isIdle   = status === "idle"
+  const isActive = status === "active"
+  const isDone   = status === "done"
+  const isError  = status === "error"
 
   return (
     <div className="flex items-center">
-      <div className="flex flex-col items-center gap-2.5 w-20">
-        {/* Node circle */}
-        <motion.div
-          animate={
-            status === "active"
-              ? { boxShadow: [`0 0 0px ${def.glow}`, `0 0 28px ${def.glow}`, `0 0 0px ${def.glow}`], scale: [1, 1.07, 1] }
-              : status === "done"
-              ? { boxShadow: `0 0 14px ${def.glow}` }
-              : { boxShadow: "none" }
-          }
-          transition={status === "active" ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" } : { duration: 0.4 }}
-          className="w-14 h-14 rounded-2xl flex items-center justify-center transition-colors duration-500"
-          style={{
-            background: nodeBg,
-            opacity:    status === "idle" ? 0.28 : 1,
-          }}
-        >
-          {status === "done" ? (
-            <CheckCircle2 className="w-6 h-6 text-white" />
-          ) : status === "error" ? (
-            <XCircle className="w-6 h-6 text-white" />
-          ) : status === "active" ? (
+      <div className="flex flex-col items-center gap-3 w-24">
+
+        {/* Outer ring + node */}
+        <div className="relative">
+          {/* Animated outer ring for active state */}
+          {isActive && (
             <motion.div
-              animate={def.id === "plan" ? { rotate: 360 } : { scale: [1, 1.15, 1] }}
-              transition={def.id === "plan" ? { duration: 2, repeat: Infinity, ease: "linear" } : { duration: 1, repeat: Infinity }}
-            >
-              <Icon className="w-6 h-6 text-white" />
-            </motion.div>
-          ) : (
-            <Icon className="w-6 h-6 text-white" />
+              animate={{ scale: [1, 1.35, 1], opacity: [0.6, 0, 0.6] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+              className="absolute inset-0 rounded-full"
+              style={{ background: def.color, zIndex: 0 }}
+            />
           )}
-        </motion.div>
+
+          <motion.div
+            animate={
+              isActive ? { boxShadow: [`0 0 0px ${def.glow}`, `0 0 24px ${def.glow}`, `0 0 0px ${def.glow}`] }
+              : isDone  ? { boxShadow: `0 0 16px ${def.glow}` }
+              : {}
+            }
+            transition={isActive ? { duration: 1.6, repeat: Infinity } : { duration: 0.4 }}
+            className="relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-500"
+            style={{
+              background: isIdle  ? "white"              :
+                          isError ? "#FEF2F2"             :
+                          isDone  ? `${def.color}18`      :
+                                    `${def.color}15`,
+              border: `2px solid ${isIdle ? `${def.color}35` : isError ? "#EF4444" : def.color}`,
+              zIndex: 1,
+            }}
+          >
+            {isDone ? (
+              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300 }}>
+                <CheckCircle2 className="w-6 h-6" style={{ color: def.color }} />
+              </motion.div>
+            ) : isError ? (
+              <XCircle className="w-6 h-6" style={{ color: "#EF4444" }} />
+            ) : isActive ? (
+              <motion.div
+                animate={def.id === "plan" ? { rotate: 360 } : { scale: [1, 1.2, 1] }}
+                transition={def.id === "plan" ? { duration: 2, repeat: Infinity, ease: "linear" } : { duration: 1, repeat: Infinity }}
+              >
+                <Icon className="w-6 h-6" style={{ color: def.color }} />
+              </motion.div>
+            ) : (
+              <Icon className="w-6 h-6" style={{ color: `${def.color}70` }} />
+            )}
+          </motion.div>
+        </div>
 
         {/* Label */}
         <div className="text-center">
           <div
-            className="text-[11px] font-semibold tracking-wide"
-            style={{ color: status === "idle" ? "oklch(0.38 0.008 270)" : "oklch(0.88 0.008 270)" }}
+            className="text-[12px] font-semibold"
+            style={{ color: isIdle ? TEXT_MUTED : TEXT }}
           >
             {def.label}
           </div>
-          {status !== "idle" && (
-            <motion.div
-              initial={{ opacity: 0, y: 3 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-[9.5px] mt-0.5 leading-tight"
-              style={{ color: "oklch(0.52 0.008 270)" }}
-            >
-              {status === "active" ? "running…" : state.detail ?? def.desc}
-            </motion.div>
-          )}
+          <div
+            className="text-[10px] mt-0.5 leading-tight"
+            style={{ color: TEXT_FAINT }}
+          >
+            {isActive ? (
+              <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1, repeat: Infinity }}>
+                running…
+              </motion.span>
+            ) : (isDone || isError) && state.detail ? (
+              state.detail
+            ) : (
+              def.desc
+            )}
+          </div>
         </div>
       </div>
 
       {/* Connector */}
       {!isLast && (
-        <div className="flex items-center pb-7 mx-0.5">
-          <motion.div
-            animate={
-              status === "done"
-                ? { opacity: 1, background: def.color }
-                : { opacity: [0.18, 0.5, 0.18] }
-            }
-            transition={status !== "done" ? { duration: 1.6, repeat: Infinity } : {}}
-            className="w-10 h-px"
-            style={{ background: status === "done" ? def.color : "oklch(0.28 0.008 270)" }}
-          />
+        <div className="flex items-center pb-9 mx-1">
+          <div className="relative w-14 h-[2px] overflow-hidden rounded-full" style={{ background: `${def.color}20` }}>
+            {/* Fill bar when done */}
+            <motion.div
+              className="absolute inset-y-0 left-0 rounded-full"
+              animate={{ width: isDone ? "100%" : "0%" }}
+              transition={{ duration: 0.5 }}
+              style={{ background: def.color }}
+            />
+            {/* Traveling dot when active */}
+            {isActive && (
+              <motion.div
+                className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full"
+                animate={{ left: ["-12px", "56px"] }}
+                transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
+                style={{ background: def.color }}
+              />
+            )}
+          </div>
           <ChevronRight
-            className="w-3.5 h-3.5 -ml-1"
-            style={{ color: status === "done" ? def.color : "oklch(0.28 0.008 270)" }}
+            className="w-3.5 h-3.5 -ml-0.5"
+            style={{ color: isDone ? def.color : `${def.color}30` }}
           />
         </div>
       )}
@@ -168,8 +196,8 @@ function SignalCard({ payload }: { payload: Record<string, unknown> | null }) {
   const signals = payload.signals as Record<string, unknown> | null
 
   return (
-    <div className="rounded-xl p-4 space-y-2.5" style={{ background: "oklch(0.14 0.008 270)", border: "1px solid oklch(0.22 0.008 270)" }}>
-      <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#F59E0B" }}>
+    <div className="rounded-xl p-4 space-y-2.5" style={{ background: "#FFFBEB", border: "1px solid #FDE68A" }}>
+      <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#D97706" }}>
         Demand Signals
       </div>
       {signals ? (
@@ -177,14 +205,14 @@ function SignalCard({ payload }: { payload: Record<string, unknown> | null }) {
           {Object.entries(signals as Record<string, unknown>).slice(0, 6).map(([k, v]) => (
             <div key={k} className="flex items-center gap-1.5">
               <div className="w-1 h-1 rounded-full" style={{ background: "#F59E0B" }} />
-              <span className="text-[11px]" style={{ color: "oklch(0.72 0.008 270)" }}>
-                <span style={{ color: "oklch(0.5 0.008 270)" }}>{k}:</span> {String(v)}
+              <span className="text-[11px]" style={{ color: TEXT }}>
+                <span style={{ color: TEXT_MUTED }}>{k}:</span> {String(v)}
               </span>
             </div>
           ))}
         </div>
       ) : (
-        <div className="text-[11px]" style={{ color: "oklch(0.52 0.008 270)" }}>No signal data</div>
+        <div className="text-[11px]" style={{ color: TEXT_MUTED }}>No signal data</div>
       )}
     </div>
   )
@@ -205,9 +233,9 @@ function PlanCard({ payload }: { payload: Record<string, unknown> | null }) {
     urgency === "low"    ? "#10B981" : "#6B7280"
 
   return (
-    <div className="rounded-xl p-4 space-y-3" style={{ background: "oklch(0.14 0.008 270)", border: "1px solid oklch(0.22 0.008 270)" }}>
+    <div className="rounded-xl p-4 space-y-3" style={{ background: "#F5F3FF", border: "1px solid #DDD6FE" }}>
       <div className="flex items-center justify-between">
-        <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#8B5CF6" }}>
+        <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#7C3AED" }}>
           Supervisor Plan
         </div>
         {urgency && (
@@ -217,7 +245,7 @@ function PlanCard({ payload }: { payload: Record<string, unknown> | null }) {
         )}
       </div>
       {reasoning && (
-        <p className="text-[11.5px] leading-relaxed" style={{ color: "oklch(0.75 0.008 270)" }}>
+        <p className="text-[11.5px] leading-relaxed" style={{ color: TEXT }}>
           {reasoning}
         </p>
       )}
@@ -226,11 +254,11 @@ function PlanCard({ payload }: { payload: Record<string, unknown> | null }) {
           {actions.map((a, i) => (
             <div key={a.id || i} className="flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#8B5CF6" }} />
-              <span className="text-[11px] font-medium" style={{ color: "oklch(0.68 0.008 270)" }}>
+              <span className="text-[11px] font-medium" style={{ color: TEXT_MUTED }}>
                 {a.specialist}
               </span>
               {a.requiresApproval && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded" style={{ color: "#F59E0B", background: "#F59E0B18" }}>needs approval</span>
+                <span className="text-[9px] px-1.5 py-0.5 rounded" style={{ color: "#D97706", background: "#FEF3C7" }}>needs approval</span>
               )}
             </div>
           ))}
@@ -246,17 +274,17 @@ function DispatchCard({ payload }: { payload: Record<string, unknown> | null }) 
   const { specialist, objective } = payload as { specialist?: string; objective?: string }
 
   return (
-    <div className="rounded-xl p-4 space-y-2.5" style={{ background: "oklch(0.14 0.008 270)", border: "1px solid oklch(0.22 0.008 270)" }}>
-      <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#3B82F6" }}>
+    <div className="rounded-xl p-4 space-y-2.5" style={{ background: "#EFF6FF", border: "1px solid #BFDBFE" }}>
+      <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#1D4ED8" }}>
         Specialist Activated
       </div>
       {specialist && (
-        <div className="text-[13px] font-semibold" style={{ color: "oklch(0.88 0.008 270)" }}>
+        <div className="text-[13px] font-semibold" style={{ color: TEXT }}>
           {specialist.charAt(0).toUpperCase() + specialist.slice(1)}Agent
         </div>
       )}
       {objective && (
-        <p className="text-[11.5px] leading-relaxed" style={{ color: "oklch(0.65 0.008 270)" }}>
+        <p className="text-[11.5px] leading-relaxed" style={{ color: TEXT_MUTED }}>
           {objective}
         </p>
       )}
@@ -271,22 +299,22 @@ function OutcomeCard({ payload, isError }: { payload: Record<string, unknown> | 
   const result = payload.result as Record<string, unknown> | undefined
 
   return (
-    <div className="rounded-xl p-4 space-y-2.5" style={{ background: "oklch(0.14 0.008 270)", border: `1px solid ${accent}30` }}>
-      <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: accent }}>
+    <div className="rounded-xl p-4 space-y-2.5" style={{ background: isError ? "#FEF2F2" : "#F0FDF4", border: `1px solid ${isError ? "#FECACA" : "#BBF7D0"}` }}>
+      <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: isError ? "#DC2626" : "#15803D" }}>
         {isError ? "Failed" : "Completed"}
       </div>
       {!!result?.status && (
-        <div className="text-[13px] font-semibold" style={{ color: "oklch(0.88 0.008 270)" }}>
+        <div className="text-[13px] font-semibold" style={{ color: TEXT }}>
           {String(result.status)}
         </div>
       )}
       {!!result?.postText && (
-        <p className="text-[11.5px] leading-relaxed italic" style={{ color: "oklch(0.65 0.008 270)" }}>
+        <p className="text-[11.5px] leading-relaxed italic" style={{ color: TEXT_MUTED }}>
           &ldquo;{String(result.postText)}&rdquo;
         </p>
       )}
       {!!payload.error && (
-        <p className="text-[11.5px]" style={{ color: "#EF4444" }}>{String(payload.error)}</p>
+        <p className="text-[11.5px]" style={{ color: "#DC2626" }}>{String(payload.error)}</p>
       )}
     </div>
   )
@@ -311,7 +339,7 @@ function EventRow({ event, index }: { event: AgentEvent; index: number }) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: index * 0.06 }}
       className="flex items-start gap-2.5 py-2 border-b"
-      style={{ borderColor: "oklch(0.20 0.008 270)" }}
+      style={{ borderColor: CARD_BORDER }}
     >
       <div className="w-1.5 h-1.5 rounded-full mt-1 flex-shrink-0" style={{ background: color }} />
       <div className="flex-1 min-w-0">
@@ -319,12 +347,12 @@ function EventRow({ event, index }: { event: AgentEvent; index: number }) {
           {event.type}
         </span>
         {!!event.payload?.specialist && (
-          <span className="text-[10px] ml-1.5" style={{ color: "oklch(0.5 0.008 270)" }}>
+          <span className="text-[10px] ml-1.5" style={{ color: TEXT_FAINT }}>
             [{String(event.payload.specialist)}]
           </span>
         )}
       </div>
-      <span className="text-[9.5px] font-mono flex-shrink-0" style={{ color: "oklch(0.42 0.008 270)" }}>
+      <span className="text-[9.5px] font-mono flex-shrink-0" style={{ color: TEXT_FAINT }}>
         {timeStr}
       </span>
     </motion.div>
@@ -577,11 +605,48 @@ export default function AgentPipelinePage() {
 
         {/* Pipeline canvas */}
         <div
-          className="rounded-2xl p-6"
-          style={{ background: "oklch(0.11 0.008 270)", border: "1px solid oklch(0.20 0.008 270)" }}
+          className="rounded-2xl overflow-hidden"
+          style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
         >
-          {/* Stage nodes */}
-          <div className="flex items-start justify-center gap-0 py-4 overflow-x-auto">
+          {/* Top label bar */}
+          <div
+            className="flex items-center justify-between px-6 py-3 border-b"
+            style={{ borderColor: CARD_BORDER, background: "oklch(0.975 0.004 350)" }}
+          >
+            <div className="flex items-center gap-2">
+              <div className="flex gap-1">
+                {["#FF5F57","#FFBD2E","#28C840"].map(c => (
+                  <div key={c} className="w-2.5 h-2.5 rounded-full" style={{ background: c }} />
+                ))}
+              </div>
+              <span className="text-[11px] font-medium ml-1" style={{ color: TEXT_MUTED }}>
+                swiggy-ai-pipeline
+              </span>
+            </div>
+            {runId && (
+              <span className="text-[10px] font-mono" style={{ color: TEXT_FAINT }}>
+                run:{runId.slice(0, 8)}
+              </span>
+            )}
+            {triggering && (
+              <div className="flex items-center gap-1.5">
+                <Loader2 className="w-3 h-3 animate-spin" style={{ color: PINK }} />
+                <span className="text-[11px]" style={{ color: TEXT_MUTED }}>Claude Sonnet reasoning…</span>
+              </div>
+            )}
+            {isComplete && !triggering && (
+              <div
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                style={{ background: isOutcomeError ? "rgba(239,68,68,0.1)" : "rgba(16,185,129,0.1)", color: isOutcomeError ? "#EF4444" : "#10B981" }}
+              >
+                {isOutcomeError ? <XCircle className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3" />}
+                {isOutcomeError ? "Failed" : "Complete"}
+              </div>
+            )}
+          </div>
+
+          {/* Nodes */}
+          <div className="flex items-start justify-center gap-0 py-10 px-6 overflow-x-auto">
             {STAGE_DEFS.map((def, i) => (
               <PipelineNode
                 key={def.id}
@@ -592,54 +657,17 @@ export default function AgentPipelinePage() {
             ))}
           </div>
 
-          {/* Run ID badge */}
-          {runId && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="mt-3 flex justify-center"
-            >
-              <span className="text-[9.5px] font-mono px-2.5 py-1 rounded-lg" style={{ background: "oklch(0.18 0.008 270)", color: "oklch(0.42 0.008 270)" }}>
-                run:{runId.slice(0, 8)}
-              </span>
-            </motion.div>
-          )}
-
-          {/* Empty state */}
+          {/* Footer hint */}
           {!runId && !triggering && (
-            <div className="flex flex-col items-center gap-2 pb-4">
-              <ShoppingBag className="w-7 h-7" style={{ color: "oklch(0.3 0.008 270)" }} />
-              <p className="text-xs" style={{ color: "oklch(0.38 0.008 270)" }}>
-                Click <strong>Fire Demo</strong> to simulate a Swiggy demand spike
-              </p>
-            </div>
-          )}
-
-          {/* Triggering state */}
-          {triggering && (
-            <div className="flex flex-col items-center gap-2 pb-4">
-              <Loader2 className="w-5 h-5 animate-spin" style={{ color: PINK }} />
-              <p className="text-xs" style={{ color: "oklch(0.5 0.008 270)" }}>
-                Supervisor reasoning… (Claude Sonnet)
-              </p>
-            </div>
-          )}
-
-          {/* Complete state */}
-          {isComplete && !triggering && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="flex items-center justify-center gap-2 pb-4"
+            <div
+              className="flex items-center justify-center gap-2 py-3 border-t"
+              style={{ borderColor: CARD_BORDER }}
             >
-              <div
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold"
-                style={{ background: isOutcomeError ? "rgba(239,68,68,0.12)" : "rgba(16,185,129,0.12)", color: isOutcomeError ? "#EF4444" : "#10B981" }}
-              >
-                {isOutcomeError ? <XCircle className="w-3.5 h-3.5" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-                {isOutcomeError ? "Run failed" : "Run complete"}
-              </div>
-            </motion.div>
+              <ShoppingBag className="w-3.5 h-3.5" style={{ color: TEXT_FAINT }} />
+              <p className="text-[11px]" style={{ color: TEXT_FAINT }}>
+                Press <strong style={{ color: TEXT_MUTED }}>Fire Demo</strong> to simulate a Swiggy demand spike
+              </p>
+            </div>
           )}
         </div>
 
@@ -689,9 +717,9 @@ export default function AgentPipelinePage() {
           {/* Live event log */}
           <div
             className="rounded-2xl p-5 flex flex-col min-h-[220px]"
-            style={{ background: "oklch(0.11 0.008 270)", border: "1px solid oklch(0.20 0.008 270)" }}
+            style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
           >
-            <div className="text-[10px] font-bold uppercase tracking-widest mb-3" style={{ color: "oklch(0.42 0.008 270)" }}>
+            <div className="text-[10px] font-bold uppercase tracking-widest mb-3" style={{ color: TEXT_FAINT }}>
               Event Log
             </div>
             <div
@@ -701,7 +729,7 @@ export default function AgentPipelinePage() {
             >
               {events.length === 0 ? (
                 <div className="flex items-center justify-center h-20">
-                  <p className="text-[11px]" style={{ color: "oklch(0.38 0.008 270)" }}>No events yet</p>
+                  <p className="text-[11px]" style={{ color: TEXT_FAINT }}>No events yet</p>
                 </div>
               ) : (
                 events.map((ev, i) => <EventRow key={ev.id ?? i} event={ev} index={i} />)
