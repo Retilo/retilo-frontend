@@ -23,6 +23,7 @@ const NAV = [
     label: "Bookings",
     items: [
       { label: "Voice Agent",   icon: Phone,         href: "/dashboard/voice",          accent: "violet" },
+      { label: "AI Pipeline",   icon: Activity,      href: "/dashboard/agent",           accent: "violet", tag: { label: "Live", color: "violet" } },
       { label: "Workflows",     icon: Workflow,       href: "/dashboard/workflows",      accent: "violet", tag: { label: "Builder", color: "violet" } },
       { label: "Booking Page",  icon: CalendarCheck,  href: "/dashboard/booking-page",  accent: "violet" },
       { label: "Dine-in",       icon: Armchair,       href: "/dashboard/dinein",         accent: "violet" },
