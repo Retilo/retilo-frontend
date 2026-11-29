@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation"
 import {
   Phone, PhoneCall, PhoneMissed, Mic, Plus, Trash2, Pencil,
   X, Hash, AlertCircle, Loader2, ShoppingBag,
-  CheckCircle2, ArrowUpRight, Headphones, ExternalLink,
+  CheckCircle2, ArrowUpRight, Headphones, ExternalLink, Search, Store,
 } from "lucide-react"
 import { DashboardPageLayout } from "@/components/dashboard/page-layout"
 import { ModuleHelper } from "@/components/module-helper"
@@ -566,10 +566,38 @@ function ProvisionModal({ locations, agent, onClose, onProvision }) {
     primaryLanguage:   agent?.primary_language   ?? "hi",
     menuText:          agent?.menu_text          ?? "",
   })
-  const [stack, setStack]       = useState({ telephony: "plivo", stt: "aws", llm: "anthropic", tts: "polly" })
-  const [catalog, setCatalog]   = useState(null)
-  const [provisioning, setP]    = useState(false)
-  const [error, setError]       = useState("")
+  const [stack, setStack]         = useState({ telephony: "plivo", stt: "aws", llm: "anthropic", tts: "polly" })
+  const [catalog, setCatalog]     = useState(null)
+  const [provisioning, setP]      = useState(false)
+  const [error, setError]         = useState("")
+  // Swiggy restaurant picker
+  const [swiggyCity, setSwiggyCity]           = useState("")
+  const [swiggyQuery, setSwiggyQuery]         = useState("")
+  const [swiggyResults, setSwiggyResults]     = useState([])
+  const [swiggySearching, setSwiggySearching] = useState(false)
+  const [selectedSwiggy, setSelectedSwiggy]   = useState(null)
+
+  const CITY_COORDS = [
+    { label: "Hyderabad", lat: 17.3850, lng: 78.4867 },
+    { label: "Bangalore", lat: 12.9716, lng: 77.5946 },
+    { label: "Mumbai",    lat: 19.0760, lng: 72.8777 },
+    { label: "Delhi",     lat: 28.6139, lng: 77.2090 },
+    { label: "Chennai",   lat: 13.0827, lng: 80.2707 },
+    { label: "Pune",      lat: 18.5204, lng: 73.8567 },
+    { label: "Kolkata",   lat: 22.5726, lng: 88.3639 },
+    { label: "Vizag",     lat: 17.6868, lng: 83.2185 },
+  ]
+
+  const searchSwiggy = async () => {
+    const city = CITY_COORDS.find(c => c.label === swiggyCity)
+    if (!swiggyQuery.trim() || !city) return
+    setSwiggySearching(true)
+    try {
+      const res = await api.get(`/v1/swiggy/restaurants/search?q=${encodeURIComponent(swiggyQuery)}&lat=${city.lat}&lng=${city.lng}`)
+      setSwiggyResults(res.data?.data?.restaurants ?? [])
+    } catch { setSwiggyResults([]) }
+    finally { setSwiggySearching(false) }
+  }
 
   const set       = (k, v) => setForm(f => ({ ...f, [k]: v }))
   const setEngine = (d, v) => setStack(s => ({ ...s, [d]: v }))
@@ -599,6 +627,16 @@ function ProvisionModal({ locations, agent, onClose, onProvision }) {
           tts:       { provider: stack.tts },
         },
       })
+      // Link Swiggy restaurant to this location if the merchant picked one
+      if (selectedSwiggy && form.locationId) {
+        const city = CITY_COORDS.find(c => c.label === swiggyCity)
+        await api.post("/v1/swiggy/branches", {
+          locationId:            form.locationId,
+          branchName:            selectedSwiggy.name,
+          ownSwiggyRestaurantId: selectedSwiggy.restaurantId,
+          ...(city ? { latitude: city.lat, longitude: city.lng } : {}),
+        }).catch(() => {}) // best-effort — don't block provisioning
+      }
       onClose()
     } catch (err) {
       setError(err?.response?.data?.message ?? "Failed to provision agent")
@@ -697,6 +735,87 @@ function ProvisionModal({ locations, agent, onClose, onProvision }) {
                   placeholder="Dishes, prices, return policy, FAQs…"
                 />
               </div>
+            </AnimatedCardContent>
+          </AnimatedCard>
+
+          <AnimatedCard aria-label="Swiggy restaurant">
+            <AnimatedCardHeader>
+              <AnimatedCardTitle className="flex items-center gap-2">
+                <Store className="w-4 h-4" /> Swiggy restaurant
+              </AnimatedCardTitle>
+              <AnimatedCardDescription>
+                Link your Swiggy outlet so the agent can take orders &amp; book tables.
+              </AnimatedCardDescription>
+            </AnimatedCardHeader>
+            <AnimatedCardContent className="space-y-3">
+              {selectedSwiggy ? (
+                <div className="flex items-center justify-between rounded-lg border border-[var(--color-border)] px-3 py-2 bg-[var(--color-inset)]">
+                  <span className="text-sm font-medium text-[var(--color-ink)]">{selectedSwiggy.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSwiggy(null)}
+                    className="text-xs text-[var(--color-dim)] hover:text-[var(--color-ink)] transition-colors"
+                  >
+                    Change
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <FieldLabel>City</FieldLabel>
+                      <CultSelect
+                        value={swiggyCity}
+                        onChange={setSwiggyCity}
+                        placeholder="Select city"
+                        options={CITY_COORDS.map(c => ({ value: c.label, label: c.label }))}
+                      />
+                    </div>
+                    <div>
+                      <FieldLabel>Restaurant name</FieldLabel>
+                      <div className="flex gap-2">
+                        <AnimatedInput
+                          value={swiggyQuery}
+                          onChange={e => setSwiggyQuery(e.target.value)}
+                          onKeyDown={e => e.key === "Enter" && (e.preventDefault(), searchSwiggy())}
+                          placeholder="e.g. Biryani Blues"
+                        />
+                        <button
+                          type="button"
+                          onClick={searchSwiggy}
+                          disabled={swiggySearching || !swiggyCity || !swiggyQuery.trim()}
+                          className="shrink-0 px-3 rounded-lg border border-[var(--color-border)] text-[var(--color-dim)] hover:text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors disabled:opacity-40"
+                        >
+                          <Search className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  {swiggyResults.length > 0 && (
+                    <ul className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-[var(--color-border)] divide-y divide-[var(--color-border)]">
+                      {swiggyResults.map(r => (
+                        <li key={r.restaurantId}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedSwiggy(r)}
+                            className="w-full text-left px-3 py-2.5 hover:bg-[var(--color-inset)] transition-colors"
+                          >
+                            <p className="text-sm font-medium text-[var(--color-ink)]">{r.name}</p>
+                            {r.areaName && (
+                              <p className="text-xs text-[var(--color-dim)]">{r.areaName}</p>
+                            )}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {!swiggySearching && swiggyResults.length === 0 && swiggyQuery && (
+                    <p className="text-xs text-[var(--color-dim)] text-center py-1">
+                      No results — try a different name or city.
+                    </p>
+                  )}
+                </>
+              )}
             </AnimatedCardContent>
           </AnimatedCard>
 
