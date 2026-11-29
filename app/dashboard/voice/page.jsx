@@ -575,6 +575,7 @@ function ProvisionModal({ locations, agent, onClose, onProvision }) {
   const [swiggyQuery, setSwiggyQuery]         = useState("")
   const [swiggyResults, setSwiggyResults]     = useState([])
   const [swiggySearching, setSwiggySearching] = useState(false)
+  const [swiggySearched, setSwiggySearched]   = useState(false)
   const [selectedSwiggy, setSelectedSwiggy]   = useState(null)
 
   const CITY_COORDS = [
@@ -592,11 +593,12 @@ function ProvisionModal({ locations, agent, onClose, onProvision }) {
     const city = CITY_COORDS.find(c => c.label === swiggyCity)
     if (!swiggyQuery.trim() || !city) return
     setSwiggySearching(true)
+    setSwiggySearched(false)
     try {
       const res = await api.get(`/v1/swiggy/restaurants/search?q=${encodeURIComponent(swiggyQuery)}&lat=${city.lat}&lng=${city.lng}`)
       setSwiggyResults(res.data?.data?.restaurants ?? [])
     } catch { setSwiggyResults([]) }
-    finally { setSwiggySearching(false) }
+    finally { setSwiggySearching(false); setSwiggySearched(true) }
   }
 
   const set       = (k, v) => setForm(f => ({ ...f, [k]: v }))
@@ -809,7 +811,7 @@ function ProvisionModal({ locations, agent, onClose, onProvision }) {
                       ))}
                     </ul>
                   )}
-                  {!swiggySearching && swiggyResults.length === 0 && swiggyQuery && (
+                  {!swiggySearching && swiggySearched && swiggyResults.length === 0 && (
                     <p className="text-xs text-[var(--color-dim)] text-center py-1">
                       No results — try a different name or city.
                     </p>
