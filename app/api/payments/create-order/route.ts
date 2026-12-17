@@ -1,11 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 
-const rzp = new Razorpay({
-  key_id:     process.env.RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-});
-
 export async function POST(req: NextRequest) {
   try {
     const { amount, currency = "INR", receipt, notes } = await req.json();
@@ -13,6 +8,11 @@ export async function POST(req: NextRequest) {
     if (!amount || amount < 100) {
       return NextResponse.json({ error: "amount must be ≥ 100 paise" }, { status: 400 });
     }
+
+    const rzp = new Razorpay({
+      key_id:     process.env.RAZORPAY_KEY_ID!,
+      key_secret: process.env.RAZORPAY_KEY_SECRET!,
+    });
 
     const order = await rzp.orders.create({ amount, currency, receipt, notes });
     return NextResponse.json(
