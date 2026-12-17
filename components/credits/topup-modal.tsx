@@ -34,7 +34,7 @@ export function TopupModal({ open, onClose }: Props) {
 
     try {
       const authToken = typeof window !== "undefined"
-        ? (localStorage.getItem("token") || sessionStorage.getItem("token") || "")
+        ? (localStorage.getItem("retilo_token") || "")
         : "";
 
       const orderRes = await fetch("/api/payments/topup-order", {
