@@ -10,10 +10,10 @@ declare global {
 }
 
 const PACKS = [
-  { key: "starter_1999", label: "Starter",  price: "₹1,999", credits: 5000  },
-  { key: "growth_4999",  label: "Growth",   price: "₹4,999", credits: 15000, recommended: true },
-  { key: "scale_9999",   label: "Scale",    price: "₹9,999", credits: 40000 },
-] as const;
+  { key: "starter_1999" as const, label: "Starter",  price: "₹1,999", credits: 5000,  recommended: false },
+  { key: "growth_4999"  as const, label: "Growth",   price: "₹4,999", credits: 15000, recommended: true  },
+  { key: "scale_9999"   as const, label: "Scale",    price: "₹9,999", credits: 40000, recommended: false },
+];
 
 type Pack = typeof PACKS[number]["key"];
 
