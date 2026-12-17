@@ -8,8 +8,9 @@ import {
   LayoutDashboard, Star, BarChart3,
   MapPin, Send, LogOut, Zap, Mail,
   ShoppingBag, Phone, TrendingUp, Globe, Scan, Activity, Moon, Sun, FileText, Armchair,
-  CalendarCheck, Users, Grid2X2, Workflow,
+  CalendarCheck, Users, Grid2X2, Workflow, CreditCard,
 } from "lucide-react"
+import { CreditBadge } from "@/components/credits/credit-badge"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarHeader,
   SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem,
@@ -65,6 +66,7 @@ const NAV = [
       { label: "Locations",      icon: MapPin,     href: "/dashboard/locations", accent: "gray" },
       { label: "Business Grader",icon: TrendingUp, href: "/dashboard/grader",    accent: "gray", tag: { label: "Free", color: "emerald" } },
       { label: "Email Agent",    icon: Mail,       href: "/email",               accent: "gray", tag: { label: "AI", color: "violet" } },
+      { label: "Billing",        icon: CreditCard, href: "/dashboard/billing",   accent: "gray" },
     ],
   },
 ]
@@ -227,6 +229,9 @@ export function AppSidebar() {
 
       {/* ── Footer ───────────────────────────────────── */}
       <SidebarFooter className="px-3 py-3">
+        <div className="mb-2">
+          <CreditBadge />
+        </div>
         <DarkModeToggle />
         <div className="h-px bg-sidebar-border my-1" />
         <button
