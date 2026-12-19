@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Star, BarChart3,
   MapPin, Send, LogOut, Zap, Mail,
   ShoppingBag, Phone, TrendingUp, Globe, Scan, Activity, Moon, Sun, FileText, Armchair,
-  CalendarCheck, Users, Grid2X2, Workflow, CreditCard, Radio,
+  CalendarCheck, Users, Grid2X2, Workflow, CreditCard, Radio, ChevronRight,
 } from "lucide-react"
 import { CreditBadge } from "@/components/credits/credit-badge"
 import {
@@ -236,8 +236,8 @@ export function AppSidebar() {
         </div>
         <DarkModeToggle />
         <div className="h-px bg-sidebar-border my-1" />
-        <button
-          onClick={handleSignOut}
+        <Link
+          href="/dashboard/settings"
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 transition-all hover:bg-sidebar-accent cursor-pointer group text-left"
         >
           <div className="relative shrink-0">
@@ -249,11 +249,11 @@ export function AppSidebar() {
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12px] font-semibold text-sidebar-foreground leading-none mb-0.5">{merchantName}</p>
             <p className="truncate text-[10px] text-sidebar-foreground/40 leading-none">
-              {merchantEmail || "Click to sign out"}
+              {merchantEmail || "Account settings"}
             </p>
           </div>
-          <LogOut className="size-3.5 shrink-0 text-sidebar-foreground/25 opacity-0 group-hover:opacity-100 transition-opacity" />
-        </button>
+          <ChevronRight className="size-3.5 shrink-0 text-sidebar-foreground/25 opacity-0 group-hover:opacity-100 transition-opacity" />
+        </Link>
       </SidebarFooter>
     </Sidebar>
   )
