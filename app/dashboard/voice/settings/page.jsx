@@ -38,6 +38,27 @@ const TEXT_FAINT = "oklch(0.60 0.008 270)"
 const INPUT_BG = "oklch(0.97 0.004 270)"
 const INPUT_BORDER = "oklch(0.90 0.006 270)"
 
+const STT_OPTIONS = [
+  {
+    id: "deepgram",
+    name: "Deepgram Nova-2",
+    tag: "Recommended",
+    desc: "Auto-detects Hindi, Telugu, Tamil, English per utterance. 75% cheaper than Transcribe.",
+  },
+  {
+    id: "aws",
+    name: "AWS Transcribe",
+    tag: null,
+    desc: "Reliable for Hindi & English. Locked to one language per call.",
+  },
+  {
+    id: "sarvam",
+    name: "Sarvam AI",
+    tag: "Best for Indic",
+    desc: "Trained on Indian languages. Best accuracy for regional languages and Tanglish.",
+  },
+]
+
 // All Indic languages are live via Sarvam STT+TTS. Hindi & English also run on AWS.
 const LANGUAGES = [
   { code: "hi-IN", label: "Hindi · हिन्दी" },
@@ -80,8 +101,10 @@ function greetingPreview(name, lang) {
 export default function VoiceCallSettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [savingStack, setSavingStack] = useState(false)
   const [numbers, setNumbers] = useState([])
   const [providers, setProviders] = useState(null)
+  const [sttProvider, setSttProvider] = useState("aws")
   const [branches, setBranches] = useState([])
   const [form, setForm] = useState(EMPTY)
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
@@ -130,7 +153,9 @@ export default function VoiceCallSettingsPage() {
         }
 
         if (provRes.status === "fulfilled") {
-          setProviders(provRes.value.data?.data ?? null)
+          const prov = provRes.value.data?.data ?? null
+          setProviders(prov)
+          if (prov?.stt?.provider) setSttProvider(prov.stt.provider)
         }
 
         if (branchRes.status === "fulfilled") {
@@ -170,6 +195,30 @@ export default function VoiceCallSettingsPage() {
       toast.error(err?.response?.data?.message || "Couldn't save settings.")
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function saveStack() {
+    setSavingStack(true)
+    try {
+      const sttConfig =
+        sttProvider === "deepgram"
+          ? { provider: "deepgram", model: "nova-2-general", language: "multi" }
+          : sttProvider === "sarvam"
+          ? { provider: "sarvam", language: "auto" }
+          : { provider: "aws", language: form.primaryLanguage || "hi-IN", region: "ap-south-1" }
+
+      await api.put("/v1/voice/providers", {
+        stt: sttConfig,
+        llm: providers?.llm ?? { provider: "anthropic", model: "claude-haiku-4-5" },
+        tts: providers?.tts ?? { provider: "polly", voice: "Kajal", engine: "neural", region: "ap-south-1" },
+      })
+      setProviders((p) => ({ ...p, stt: sttConfig }))
+      toast.success("Voice stack updated. Next call uses " + sttProvider + ".")
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Couldn't update stack.")
+    } finally {
+      setSavingStack(false)
     }
   }
 
@@ -367,6 +416,81 @@ export default function VoiceCallSettingsPage() {
             </TextureCardContent>
           </TextureCard>
 
+          {/* Voice stack — STT switcher */}
+          <TextureCard>
+            <TextureCardHeader className="px-5 pt-5">
+              <TextureCardTitle>Speech recognition</TextureCardTitle>
+              <TextureCardDescription>
+                Which AI listens to your callers. Affects accuracy, language support, and cost.
+              </TextureCardDescription>
+            </TextureCardHeader>
+            <TextureSeparator />
+            <TextureCardContent className="flex flex-col gap-3 p-5">
+              {STT_OPTIONS.map((opt) => {
+                const active = sttProvider === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    onClick={() => setSttProvider(opt.id)}
+                    className="flex items-start gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors"
+                    style={{
+                      background: active ? `${BLUE}0f` : INPUT_BG,
+                      border: `1.5px solid ${active ? BLUE : INPUT_BORDER}`,
+                      cursor: "pointer",
+                      width: "100%",
+                    }}
+                  >
+                    <div
+                      className="mt-0.5 h-4 w-4 flex-shrink-0 rounded-full border-2 flex items-center justify-center"
+                      style={{
+                        borderColor: active ? BLUE : INPUT_BORDER,
+                        background: active ? BLUE : "transparent",
+                      }}
+                    >
+                      {active && (
+                        <div className="h-1.5 w-1.5 rounded-full" style={{ background: "white" }} />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-semibold" style={{ color: TEXT }}>
+                          {opt.name}
+                        </span>
+                        {opt.tag && (
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                            style={{
+                              background: opt.tag === "Recommended" ? `${GREEN}18` : `${BLUE}12`,
+                              color: opt.tag === "Recommended" ? GREEN : BLUE,
+                            }}
+                          >
+                            {opt.tag}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs leading-relaxed" style={{ color: TEXT_FAINT }}>
+                        {opt.desc}
+                      </p>
+                    </div>
+                  </button>
+                )
+              })}
+              <div className="flex justify-end pt-1">
+                <TextureButton
+                  variant="accent"
+                  onClick={saveStack}
+                  disabled={savingStack || sttProvider === (providers?.stt?.provider ?? "aws")}
+                  className="min-w-[140px]"
+                >
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <Save className="h-4 w-4" />
+                    {savingStack ? "Saving…" : "Apply"}
+                  </span>
+                </TextureButton>
+              </div>
+            </TextureCardContent>
+          </TextureCard>
+
           {/* Swiggy restaurants */}
           <TextureCard>
             <TextureCardHeader className="px-5 pt-5">
@@ -426,13 +550,6 @@ export default function VoiceCallSettingsPage() {
 
           {/* Save */}
           <div className="flex items-center justify-end gap-3">
-            {providers && (
-              <span className="text-xs" style={{ color: TEXT_FAINT }}>
-                Stack: {providers.stt?.provider || "aws"} ·{" "}
-                {providers.llm?.provider || "anthropic"} ·{" "}
-                {providers.tts?.provider || "polly"}
-              </span>
-            )}
             <TextureButton
               variant="accent"
               onClick={save}
