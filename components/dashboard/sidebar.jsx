@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Star, BarChart3,
   MapPin, Send, LogOut, Zap, Mail,
   ShoppingBag, Phone, TrendingUp, Globe, Scan, Activity, Moon, Sun, FileText, Armchair,
-  CalendarCheck, Users, Grid2X2, Workflow, CreditCard,
+  CalendarCheck, Users, Grid2X2, Workflow, CreditCard, Radio,
 } from "lucide-react"
 import { CreditBadge } from "@/components/credits/credit-badge"
 import {
@@ -24,6 +24,7 @@ const NAV = [
     label: "Bookings",
     items: [
       { label: "Voice Agent",   icon: Phone,         href: "/dashboard/voice",          accent: "violet" },
+      { label: "Supervision",   icon: Radio,         href: "/dashboard/voice/supervise", accent: "violet", tag: { label: "Live", color: "red" } },
       { label: "AI Pipeline",   icon: Activity,      href: "/dashboard/agent",           accent: "violet", tag: { label: "Live", color: "violet" } },
       { label: "Workflows",     icon: Workflow,       href: "/dashboard/workflows",      accent: "violet", tag: { label: "Builder", color: "violet" } },
       { label: "Booking Page",  icon: CalendarCheck,  href: "/dashboard/booking-page",  accent: "violet" },
@@ -87,6 +88,7 @@ const TAG_STYLES = {
   violet:  "bg-violet-100  text-violet-700",
   blue:    "bg-blue-100    text-blue-700",
   emerald: "bg-emerald-100 text-emerald-700",
+  red:     "bg-red-100     text-red-600",
 }
 
 function NavTag({ label, color }) {
