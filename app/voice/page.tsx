@@ -3,7 +3,7 @@
 import { ArrowRight, ArrowUpRight, Mic2, Lock, Eye, Search, Phone, Zap, X } from "lucide-react";
 import type { Variants } from "motion/react";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Script from "next/script";
 import { NeuroNoise, GodRays } from "@paper-design/shaders-react";
@@ -11,6 +11,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { MarketingWaitlistMinimal } from "@/components/marketing-waitlist-minimal";
+import { RetiloMascot } from "@/components/retilo-mascot";
 
 // ElevenLabs web component — rendered via createElement to bypass JSX type limits
 const ElevenLabsWidget = () =>
@@ -54,6 +55,31 @@ const FOOTER_LINK_EASE = [0.23, 1, 0.32, 1] as const;
 
 // ── Demo call modal ───────────────────────────────────────────────
 function DemoCallModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [callActive, setCallActive] = useState(false);
+  const widgetWrapRef = useRef<HTMLDivElement>(null);
+
+  // Wire up ElevenLabs call events — listen on window so bubbled events are caught
+  // regardless of the exact custom-element dispatch target.
+  useEffect(() => {
+    if (!open) { setCallActive(false); return; }
+
+    const start = () => setCallActive(true);
+    const end   = () => setCallActive(false);
+
+    // ElevenLabs ConvAI widget dispatches one of these event names depending on version
+    const startEvents = ["elevenlabs-convai:call-started", "elevenlabs:call-started", "call-started"];
+    const endEvents   = ["elevenlabs-convai:call-ended",   "elevenlabs:call-ended",   "call-ended"];
+
+    startEvents.forEach(e => window.addEventListener(e, start));
+    endEvents.forEach(e   => window.addEventListener(e, end));
+
+    return () => {
+      startEvents.forEach(e => window.removeEventListener(e, start));
+      endEvents.forEach(e   => window.removeEventListener(e, end));
+      setCallActive(false);
+    };
+  }, [open]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -61,7 +87,7 @@ function DemoCallModal({ open, onClose }: { open: boolean; onClose: () => void }
           {/* Backdrop */}
           <motion.div
             key="backdrop"
-            className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -89,10 +115,10 @@ function DemoCallModal({ open, onClose }: { open: boolean; onClose: () => void }
                 <div className="flex items-center gap-2.5">
                   <div
                     className="size-2 rounded-full animate-pulse"
-                    style={{ background: SWIGGY }}
+                    style={{ background: callActive ? "#22c55e" : SWIGGY }}
                   />
                   <span className="text-sm font-semibold" style={{ color: CREAM }}>
-                    Live demo call
+                    {callActive ? "Call active" : "Live demo call"}
                   </span>
                 </div>
                 <button
@@ -105,21 +131,31 @@ function DemoCallModal({ open, onClose }: { open: boolean; onClose: () => void }
               </div>
 
               {/* Body */}
-              <div className="flex flex-col items-center gap-5 px-6 py-8">
-                <div className="text-center">
+              <div className="flex flex-col items-center gap-3 px-6 pt-5 pb-7">
+
+                {/* Mascot */}
+                <div className="flex items-center justify-center">
+                  <RetiloMascot talking={callActive} width={160} />
+                </div>
+
+                {/* Status */}
+                <div className="text-center -mt-3">
                   <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: `${AMBER}80` }}>
                     Retilo Voice · ElevenLabs Agent
                   </p>
                   <p className="text-sm" style={{ color: `${CREAM}70` }}>
-                    Click the button below to start a live AI ordering call
+                    {callActive
+                      ? "Retilo is listening — speak naturally"
+                      : "Tap the button to start a live AI call"}
                   </p>
                 </div>
 
                 {/* ElevenLabs widget */}
-                <div className="flex items-center justify-center w-full py-2">
+                <div ref={widgetWrapRef} className="flex items-center justify-center w-full py-1">
                   <ElevenLabsWidget />
                 </div>
 
+                {/* Credit */}
                 <div className="flex items-center gap-2 text-[10px]" style={{ color: `${CREAM}35` }}>
                   <a href={EL_HREF} target="_blank" rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 hover:opacity-70 transition-opacity"
