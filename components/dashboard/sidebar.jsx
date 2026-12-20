@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Star, BarChart3,
   MapPin, Send, LogOut, Zap, Mail,
   ShoppingBag, Phone, TrendingUp, Globe, Scan, Activity, Moon, Sun, FileText, Armchair,
-  CalendarCheck, Users, Grid2X2, Workflow, CreditCard, Radio, ChevronRight,
+  CalendarCheck, Users, Grid2X2, Workflow, CreditCard, Radio, ChevronRight, QrCode,
 } from "lucide-react"
 import { CreditBadge } from "@/components/credits/credit-badge"
 import {
@@ -37,9 +37,10 @@ const NAV = [
     id: "reputation",
     label: "Reputation",
     items: [
-      { label: "Reviews",    icon: Star,     href: "/dashboard/reviews",   badge: "5", accent: "amber" },
-      { label: "Campaigns",  icon: Send,     href: "/dashboard/campaigns",             accent: "amber" },
-      { label: "Posts",      icon: FileText, href: "/dashboard/posts",                 accent: "amber" },
+      { label: "Reviews",      icon: Star,     href: "/dashboard/reviews",             badge: "5", accent: "amber" },
+      { label: "Review Flow",  icon: QrCode,   href: "/dashboard/review-flow",         accent: "amber", tag: { label: "New", color: "violet" } },
+      { label: "Campaigns",    icon: Send,     href: "/dashboard/campaigns",                       accent: "amber" },
+      { label: "Posts",        icon: FileText, href: "/dashboard/posts",                           accent: "amber" },
     ],
   },
   {
