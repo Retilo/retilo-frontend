@@ -401,8 +401,8 @@ export default function DashboardGraderPage() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
-        <div className="min-h-screen" style={{ background: "oklch(0.985 0.003 350)" }}>
+      <SidebarInset className="flex flex-col">
+        <div className="flex-1 overflow-y-auto" style={{ background: "oklch(0.985 0.003 350)" }}>
 
           {/* ── Header bar ───────────────────────────────────── */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white sticky top-0 z-10">

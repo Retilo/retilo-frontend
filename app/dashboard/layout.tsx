@@ -19,7 +19,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!ready) return null
 
   return (
-    <div data-ui="dashboard" className="min-h-screen" style={{ background: "oklch(0.985 0.003 350)" }}>
+    <div data-ui="dashboard" className="h-screen overflow-hidden" style={{ background: "oklch(0.985 0.003 350)" }}>
       {children}
     </div>
   )

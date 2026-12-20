@@ -6,6 +6,7 @@ import {
   Camera, Nfc, QrCode, Package2, Pencil, Check, X,
   Eye, EyeOff, RefreshCw, ArrowUpDown,
 } from "lucide-react"
+import { DashboardPageLayout } from "@/components/dashboard/page-layout"
 
 const API = process.env.NEXT_PUBLIC_API_URL || "https://api.retilo.io"
 
@@ -242,36 +243,23 @@ export default function ShopProductsPage() {
   const filtered = products.filter((p) => filter === "all" || p.category === filter)
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Package2 className="w-5 h-5 text-violet-600" />
-            <h1 className="text-xl font-black text-gray-900">Shop Products & Pricing</h1>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-600 border border-pink-200">
-              ADMIN
-            </span>
-          </div>
-          <p className="text-sm text-gray-500">Edit pricing, badges, and visibility for all shop products.</p>
+    <DashboardPageLayout title="Shop Products & Pricing" subtitle="Edit pricing, badges, and visibility for all products">
+    <div className="max-w-4xl mx-auto">
+      {/* Filter + refresh */}
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex gap-2">
+          {["all", "physical", "service"].map((f) => (
+            <button key={f} onClick={() => setFilter(f)}
+              className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors capitalize ${
+                filter === f ? "bg-violet-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}>
+              {f === "all" ? `All (${products.length})` : `${f} (${products.filter(p => p.category === f).length})`}
+            </button>
+          ))}
         </div>
         <button onClick={load} className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
           <RefreshCw className={`w-4 h-4 text-gray-500 ${loading ? "animate-spin" : ""}`} />
         </button>
-      </div>
-
-      {/* Filter tabs */}
-      <div className="flex gap-2 mb-6">
-        {["all", "physical", "service"].map((f) => (
-          <button key={f} onClick={() => setFilter(f)}
-            className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors capitalize ${
-              filter === f
-                ? "bg-violet-600 text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-            }`}>
-            {f === "all" ? `All (${products.length})` : `${f} (${products.filter(p => p.category === f).length})`}
-          </button>
-        ))}
       </div>
 
       {/* Stats */}
@@ -310,5 +298,6 @@ export default function ShopProductsPage() {
         Changes reflect on retilo.io/shop within 5 minutes (Next.js revalidates every 300s).
       </p>
     </div>
+    </DashboardPageLayout>
   )
 }
