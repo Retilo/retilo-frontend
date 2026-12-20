@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Star, BarChart3,
   MapPin, Send, LogOut, Zap, Mail,
   ShoppingBag, Phone, TrendingUp, Globe, Scan, Activity, Moon, Sun, FileText, Armchair,
-  CalendarCheck, Users, Grid2X2, Workflow, CreditCard, Radio, ChevronRight, QrCode,
+  CalendarCheck, Users, Grid2X2, Workflow, CreditCard, Radio, ChevronRight, QrCode, Package2,
 } from "lucide-react"
 import { CreditBadge } from "@/components/credits/credit-badge"
 import {
@@ -65,10 +65,11 @@ const NAV = [
     id: "manage",
     label: "Manage",
     items: [
-      { label: "Locations",      icon: MapPin,     href: "/dashboard/locations", accent: "gray" },
-      { label: "Business Grader",icon: TrendingUp, href: "/dashboard/grader",    accent: "gray", tag: { label: "Free", color: "emerald" } },
-      { label: "Email Agent",    icon: Mail,       href: "/email",               accent: "gray", tag: { label: "AI", color: "violet" } },
-      { label: "Billing",        icon: CreditCard, href: "/dashboard/billing",   accent: "gray" },
+      { label: "Locations",      icon: MapPin,     href: "/dashboard/locations",     accent: "gray" },
+      { label: "Business Grader",icon: TrendingUp, href: "/dashboard/grader",        accent: "gray", tag: { label: "Free", color: "emerald" } },
+      { label: "Email Agent",    icon: Mail,       href: "/email",                   accent: "gray", tag: { label: "AI", color: "violet" } },
+      { label: "Billing",        icon: CreditCard, href: "/dashboard/billing",       accent: "gray" },
+      { label: "Shop Products",  icon: Package2,   href: "/dashboard/shop-products", accent: "gray", tag: { label: "Admin", color: "pink" } },
     ],
   },
 ]
