@@ -266,7 +266,8 @@ function OrderModal({ products, slug, onClose, onPlaced }) {
 
 // ── Main page ──────────────────────────────────────────────────────
 export default function ReviewFlowPage() {
-  const [slug, setSlug]           = useState(null)
+  const [brands, setBrands]       = useState([])   // all locations
+  const [activeSlug, setActiveSlug] = useState(null) // selected location slug
   const [placeId, setPlaceId]     = useState(null)
   const [analytics, setAnalytics] = useState(null)
   const [settings, setSettings]   = useState(null)
@@ -282,6 +283,8 @@ export default function ReviewFlowPage() {
   const [orderSuccess, setOrderSuccess]     = useState(false)
   const qrRef = useRef(null)
 
+  // keep single slug alias for backward compat with rest of page
+  const slug = activeSlug
   const reviewUrl = slug ? `${REVIEW_BASE}/${slug}/review` : null
 
   const load = useCallback(async () => {
@@ -309,15 +312,20 @@ export default function ReviewFlowPage() {
       }
 
       if (brandRes.status === "fulfilled") {
-        const brands = brandRes.value.data?.brands || []
-        const primary = brands.find(b => !b.locationId) || brands[0]
-        if (primary?.slug) {
-          setSlug(primary.slug)
+        const allBrands = brandRes.value.data?.brands || []
+        if (allBrands.length > 0) {
+          setBrands(allBrands)
+          const primary = allBrands.find(b => !b.locationId) || allBrands[0]
+          setActiveSlug(primary.slug)
         } else {
           // No brand config yet — auto-provision from GMB locations (idempotent)
           api.post("/v1/review-flow/setup").then(r => {
-            const first = r.data?.data?.setups?.[0]
-            if (first?.slug) setSlug(first.slug)
+            const setups = r.data?.data?.setups || []
+            if (setups.length > 0) {
+              const syntheticBrands = setups.map(s => ({ slug: s.slug, displayName: s.locationTitle }))
+              setBrands(syntheticBrands)
+              setActiveSlug(setups[0].slug)
+            }
           }).catch(() => {})
         }
       }
@@ -410,6 +418,32 @@ export default function ReviewFlowPage() {
             <a href="/dashboard/locations" className="ml-auto text-xs font-semibold underline underline-offset-2 flex-shrink-0">
               Connect →
             </a>
+          </div>
+        )}
+
+        {/* Location picker — only shown when merchant has multiple outlets */}
+        {brands.length > 1 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: TEXT_FAINT }}>Select outlet</p>
+            <div className="flex flex-wrap gap-2">
+              {brands.map(b => (
+                <button
+                  key={b.slug}
+                  onClick={() => setActiveSlug(b.slug)}
+                  className="px-4 py-2 rounded-xl text-sm font-semibold transition-all"
+                  style={{
+                    background: activeSlug === b.slug ? PINK : "transparent",
+                    color: activeSlug === b.slug ? "white" : TEXT_MUTED,
+                    border: `1.5px solid ${activeSlug === b.slug ? PINK : CARD_BORDER}`,
+                  }}
+                >
+                  {b.displayName || b.slug}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs" style={{ color: TEXT_FAINT }}>
+              Each outlet has its own QR code. Download and print separately.
+            </p>
           </div>
         )}
 
