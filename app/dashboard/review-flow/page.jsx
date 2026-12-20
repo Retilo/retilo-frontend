@@ -311,10 +311,18 @@ export default function ReviewFlowPage() {
       if (brandRes.status === "fulfilled") {
         const brands = brandRes.value.data?.brands || []
         const primary = brands.find(b => !b.locationId) || brands[0]
-        setSlug(primary?.slug || null)
+        if (primary?.slug) {
+          setSlug(primary.slug)
+        } else {
+          // No brand config yet — auto-provision from GMB locations (idempotent)
+          api.post("/v1/review-flow/setup").then(r => {
+            const first = r.data?.data?.setups?.[0]
+            if (first?.slug) setSlug(first.slug)
+          }).catch(() => {})
+        }
       }
       if (analyticsRes.status === "fulfilled") setAnalytics(analyticsRes.value.data?.data)
-      if (settingsRes.status === "fulfilled") setSettings(settingsRes.value.data?.data)
+      if (settingsRes.status === "fulfilled") setSettings(settingsRes.value.data?.data || settingsRes.value.data)
       if (productsRes.status === "fulfilled") setProducts(productsRes.value.data?.data || [])
       if (ordersRes.status === "fulfilled") setOrders(ordersRes.value.data?.data || [])
       if (locRes.status === "fulfilled") {
@@ -337,6 +345,7 @@ export default function ReviewFlowPage() {
         highlights: settings.highlights,
         seoKeywords: settings.seoKeywords,
         negativeFeedbackEmail: settings.negativeFeedbackEmail,
+        reviewUrlOverride: settings.reviewUrlOverride,
       })
       setSaved(true)
       setTimeout(() => setSaved(false), 2500)
@@ -501,6 +510,23 @@ export default function ReviewFlowPage() {
                 <p className="text-xs mt-0.5" style={{ color: TEXT_MUTED }}>Customise what customers see</p>
               </div>
               <Settings2 className="w-4 h-4" style={{ color: TEXT_FAINT }} />
+            </div>
+
+            {/* Google review URL */}
+            <div>
+              <label className="text-xs font-semibold mb-1 block" style={{ color: TEXT_MUTED }}>
+                Google "Ask for Reviews" URL
+              </label>
+              <p className="text-[11px] mb-2" style={{ color: TEXT_FAINT }}>
+                From Google Business Profile → Ask for reviews → copy the link. Customers who tap the QR are sent here after the AI draft.
+              </p>
+              <input
+                value={settings.reviewUrlOverride || ""}
+                onChange={e => setSettings(s => ({ ...s, reviewUrlOverride: e.target.value }))}
+                placeholder="https://g.page/r/…/review  or  https://search.google.com/local/writereview?placeid=…"
+                className="w-full px-3 py-2.5 rounded-xl text-sm outline-none font-mono"
+                style={{ background: INPUT_BG, border: `1px solid ${INPUT_BORDER}`, color: TEXT }}
+              />
             </div>
 
             {/* Highlights */}
