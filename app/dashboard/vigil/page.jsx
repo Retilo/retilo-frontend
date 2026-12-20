@@ -476,8 +476,8 @@ export default function CopilotPage() {
 
   return (
     <DashboardPageLayout
-      title="Activity"
-      subtitle="Everything your agents said, did, and decided"
+      title="Vigil"
+      subtitle="Everything your agents said, did, and decided — while you were away"
       actions={
         <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "5px 11px", borderRadius: 100, background: `${GREEN}12`, border: `1px solid ${GREEN}30` }}>
           <span style={{ width: 7, height: 7, borderRadius: "50%", background: GREEN, opacity: pulse ? 1 : 0.4, transition: "opacity 0.6s" }} />

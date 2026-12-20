@@ -23,7 +23,7 @@ const NAV = [
     id: "agents",
     label: "Agents",
     items: [
-      { label: "Activity",      icon: Sparkles,  href: "/dashboard/copilot",  accent: "violet", tag: { label: "Live", color: "violet" } },
+      { label: "Vigil",         icon: Sparkles,  href: "/dashboard/vigil",    accent: "violet", tag: { label: "Live", color: "violet" } },
       { label: "AI Pipeline",   icon: Activity,  href: "/dashboard/agent",    accent: "violet" },
       { label: "Supervision",   icon: Radio,     href: "/dashboard/voice/supervise", accent: "violet", tag: { label: "Live", color: "red" } },
       { label: "Workflows",     icon: Workflow,  href: "/dashboard/workflows", accent: "violet", tag: { label: "Builder", color: "violet" } },
