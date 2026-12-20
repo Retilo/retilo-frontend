@@ -308,7 +308,11 @@ export default function ReviewFlowPage() {
         }
       }
 
-      if (brandRes.status === "fulfilled") setSlug(brandRes.value.data?.data?.slug || brandRes.value.data?.slug)
+      if (brandRes.status === "fulfilled") {
+        const brands = brandRes.value.data?.brands || []
+        const primary = brands.find(b => !b.locationId) || brands[0]
+        setSlug(primary?.slug || null)
+      }
       if (analyticsRes.status === "fulfilled") setAnalytics(analyticsRes.value.data?.data)
       if (settingsRes.status === "fulfilled") setSettings(settingsRes.value.data?.data)
       if (productsRes.status === "fulfilled") setProducts(productsRes.value.data?.data || [])

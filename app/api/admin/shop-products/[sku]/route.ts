@@ -16,13 +16,14 @@ async function assertSuperAdmin(req: NextRequest) {
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { sku: string } }
+  { params }: { params: Promise<{ sku: string }> }
 ) {
+  const { sku } = await params
   if (!(await assertSuperAdmin(req))) {
     return NextResponse.json({ code: 401, message: "Unauthorized" }, { status: 401 })
   }
   const body = await req.json()
-  const res = await fetch(`${API}/v1/admin/shop/shop-products/${params.sku}`, {
+  const res = await fetch(`${API}/v1/admin/shop/shop-products/${sku}`, {
     method: "PATCH",
     headers: {
       "content-type": "application/json",
