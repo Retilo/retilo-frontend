@@ -9,6 +9,7 @@ import {
 import { DashboardPageLayout } from "@/components/dashboard/page-layout"
 
 const API = process.env.NEXT_PUBLIC_API_URL || "https://api.retilo.io"
+const ADMIN_API = "/api/admin/shop-products"
 
 function fmt(paise) {
   return `₹${(paise / 100).toFixed(0)}`
@@ -46,11 +47,11 @@ function ProductRow({ product: p, onSave }) {
   const save = async () => {
     setSaving(true); setErr("")
     try {
-      const res = await fetch(`${API}/v1/admin/shop/shop-products/${p.sku}`, {
+      const res = await fetch(`${ADMIN_API}/${p.sku}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-token": process.env.NEXT_PUBLIC_ADMIN_TOKEN || "",
+          authorization: `Bearer ${localStorage.getItem("retilo_token")}`,
         },
         body: JSON.stringify({
           name:                form.name,
@@ -222,8 +223,8 @@ export default function ShopProductsPage() {
       const me = (await meRes.json()).data
       if (!me.isSuperAdmin) { router.push("/dashboard"); return }
 
-      const res = await fetch(`${API}/v1/admin/shop/shop-products`, {
-        headers: { "x-admin-token": process.env.NEXT_PUBLIC_ADMIN_TOKEN || "" },
+      const res = await fetch(ADMIN_API, {
+        headers: { authorization: `Bearer ${localStorage.getItem("retilo_token")}` },
       })
       if (!res.ok) throw new Error("Could not load products")
       setProducts((await res.json()).data)
