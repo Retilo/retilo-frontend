@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Star, BarChart3,
   MapPin, Send, LogOut, Zap, Mail,
   ShoppingBag, Phone, TrendingUp, Globe, Scan, Activity, Moon, Sun, FileText, Armchair,
-  CalendarCheck, Users, Grid2X2, Workflow, CreditCard, Radio, ChevronRight, QrCode, Package2,
+  CalendarCheck, Users, Grid2X2, Workflow, CreditCard, Radio, ChevronRight, QrCode, Package2, Sparkles,
 } from "lucide-react"
 import { CreditBadge } from "@/components/credits/credit-badge"
 import {
@@ -20,13 +20,20 @@ import {
 // ── Nav structure grouped by business outcome ──────────────────────
 const NAV = [
   {
+    id: "agents",
+    label: "Agents",
+    items: [
+      { label: "Activity",      icon: Sparkles,  href: "/dashboard/copilot",  accent: "violet", tag: { label: "Live", color: "violet" } },
+      { label: "AI Pipeline",   icon: Activity,  href: "/dashboard/agent",    accent: "violet" },
+      { label: "Supervision",   icon: Radio,     href: "/dashboard/voice/supervise", accent: "violet", tag: { label: "Live", color: "red" } },
+      { label: "Workflows",     icon: Workflow,  href: "/dashboard/workflows", accent: "violet", tag: { label: "Builder", color: "violet" } },
+    ],
+  },
+  {
     id: "bookings",
     label: "Bookings",
     items: [
       { label: "Voice Agent",   icon: Phone,         href: "/dashboard/voice",          accent: "violet" },
-      { label: "Supervision",   icon: Radio,         href: "/dashboard/voice/supervise", accent: "violet", tag: { label: "Live", color: "red" } },
-      { label: "AI Pipeline",   icon: Activity,      href: "/dashboard/agent",           accent: "violet", tag: { label: "Live", color: "violet" } },
-      { label: "Workflows",     icon: Workflow,       href: "/dashboard/workflows",      accent: "violet", tag: { label: "Builder", color: "violet" } },
       { label: "Booking Page",  icon: CalendarCheck,  href: "/dashboard/booking-page",  accent: "violet" },
       { label: "Dine-in",       icon: Armchair,       href: "/dashboard/dinein",         accent: "violet" },
       { label: "Swiggy",        icon: ShoppingBag,    href: "/dashboard/swiggy",         accent: "violet" },
