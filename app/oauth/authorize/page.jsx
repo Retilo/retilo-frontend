@@ -15,7 +15,7 @@ const GREEN       = "oklch(0.50 0.18 145)"
 const API_BASE = process.env.NEXT_PUBLIC_SERVER_BASE_URL ?? "https://api.retilo.io"
 const MCP_URL  = process.env.NEXT_PUBLIC_MCP_SERVER_URL  ?? "https://mcp.retilo.io"
 
-const ALLOWED_CLIENTS = { "retilo-mcp": "Claude Desktop" }
+const CLIENT_DISPLAY_NAME = () => "Claude"
 
 const PERMISSIONS = [
   { icon: "📅", label: "View and manage appointments" },
@@ -46,10 +46,12 @@ function OAuthAuthorizeInner() {
 
   // ── Validate params ──────────────────────────────────────────────────────────
   useEffect(() => {
-    const clientName = ALLOWED_CLIENTS[clientId]
-    const loopback = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(redirectUri ?? "")
+    const clientName = clientId ? "Claude" : null
+    const validRedirect = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(redirectUri ?? "")
+      || /^https:\/\/([a-z0-9-]+\.)*claude\.ai\//.test(redirectUri ?? "")
+      || /^https:\/\/([a-z0-9-]+\.)*anthropic\.com\//.test(redirectUri ?? "")
 
-    if (!clientName || !loopback || !codeChallenge) {
+    if (!clientName || !validRedirect || !codeChallenge) {
       setPhase("invalid")
       return
     }
@@ -192,7 +194,7 @@ function OAuthAuthorizeInner() {
     <>
       <h2 style={{ fontSize: 20, fontWeight: 700, color: TEXT, marginBottom: 4 }}>Log in to continue</h2>
       <p style={{ color: TEXT_MUTED, fontSize: 14, marginBottom: 24 }}>
-        {ALLOWED_CLIENTS[clientId]} wants to connect to your Retilo account.
+        {CLIENT_DISPLAY_NAME()} wants to connect to your Retilo account.
       </p>
       <form onSubmit={handleLogin}>
         <div style={{ marginBottom: 12 }}>
@@ -245,7 +247,7 @@ function OAuthAuthorizeInner() {
         padding: "14px 16px", background: INPUT_BG, borderRadius: 10 }}>
         <div style={{ fontSize: 28 }}>🤖</div>
         <div>
-          <div style={{ fontWeight: 700, fontSize: 15, color: TEXT }}>{ALLOWED_CLIENTS[clientId]}</div>
+          <div style={{ fontWeight: 700, fontSize: 15, color: TEXT }}>{CLIENT_DISPLAY_NAME()}</div>
           <div style={{ fontSize: 12, color: TEXT_MUTED }}>wants to access your Retilo account</div>
         </div>
       </div>
