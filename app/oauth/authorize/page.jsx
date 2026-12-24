@@ -2,16 +2,17 @@
 
 import { useEffect, useState, Suspense, useRef } from "react"
 import { useSearchParams } from "next/navigation"
+import { Calendar, Star, BarChart2, Mic, Users } from "lucide-react"
 
 const API_BASE = process.env.NEXT_PUBLIC_SERVER_BASE_URL ?? "https://api.retilo.io"
 const MCP_URL  = process.env.NEXT_PUBLIC_MCP_SERVER_URL  ?? "https://mcp.retilo.io"
 
 const PERMISSIONS = [
-  { icon: "📅", label: "View and manage appointments" },
-  { icon: "⭐", label: "Read and reply to Google reviews" },
-  { icon: "📊", label: "View business analytics" },
-  { icon: "🎙️", label: "Read voice call logs" },
-  { icon: "👥", label: "View customer list" },
+  { Icon: Calendar, label: "View and manage appointments" },
+  { Icon: Star,     label: "Read and reply to Google reviews" },
+  { Icon: BarChart2,label: "View business analytics" },
+  { Icon: Mic,      label: "Read voice call logs" },
+  { Icon: Users,    label: "View customer list" },
 ]
 
 // ── AI Blob Warp Background ──────────────────────────────────────────────────
@@ -242,7 +243,7 @@ function OAuthAuthorizeInner() {
       <div style={{ padding: "32px 32px 0" }}>
         {/* Logo */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 28 }}>
-          <div style={{ width: 36, height: 36, background: "oklch(0.58 0.24 350)", borderRadius: 10, flexShrink: 0 }} />
+          <img src="/retilo-fox.svg" width={36} height={36} alt="Retilo" style={{ flexShrink: 0 }} />
           <span style={{ fontWeight: 700, fontSize: 18, color: "oklch(0.14 0.008 270)" }}>Retilo</span>
         </div>
         <h2 style={{ fontSize: 20, fontWeight: 700, color: "oklch(0.14 0.008 270)", marginBottom: 4 }}>Log in to continue</h2>
@@ -312,7 +313,7 @@ function OAuthAuthorizeInner() {
       <div style={{ padding: "32px 32px 0" }}>
         {/* Logo */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 28 }}>
-          <div style={{ width: 36, height: 36, background: "oklch(0.58 0.24 350)", borderRadius: 10, flexShrink: 0 }} />
+          <img src="/retilo-fox.svg" width={36} height={36} alt="Retilo" style={{ flexShrink: 0 }} />
           <span style={{ fontWeight: 700, fontSize: 18, color: "oklch(0.14 0.008 270)" }}>Retilo</span>
         </div>
 
@@ -346,11 +347,11 @@ function OAuthAuthorizeInner() {
           <p style={{ fontSize: 12, fontWeight: 600, color: "oklch(0.65 0.008 270)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>
             This will allow Claude to
           </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {PERMISSIONS.map(p => (
-              <div key={p.label} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: "oklch(0.985 0.003 350)", borderRadius: 8 }}>
-                <span style={{ fontSize: 16, flexShrink: 0 }}>{p.icon}</span>
-                <span style={{ fontSize: 13, color: "oklch(0.40 0.008 270)" }}>{p.label}</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {PERMISSIONS.map(({ Icon, label }) => (
+              <div key={label} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: "oklch(0.985 0.003 350)", borderRadius: 8 }}>
+                <Icon size={15} style={{ flexShrink: 0, color: "oklch(0.58 0.24 350)" }} />
+                <span style={{ fontSize: 13, color: "oklch(0.40 0.008 270)" }}>{label}</span>
               </div>
             ))}
           </div>
