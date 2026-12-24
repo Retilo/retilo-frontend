@@ -63,10 +63,33 @@ function OAuthAuthorizeInner() {
       setToken(saved)
       setMerchant(JSON.parse(savedMerchant))
       setPhase("authorize")
+    } else if (saved && !savedMerchant) {
+      // Token present (e.g. from Google auth callback) but no merchant — fetch it
+      setToken(saved)
+      fetch(`${API_BASE}/v1/auth/me`, { headers: { Authorization: `Bearer ${saved}` } })
+        .then(r => r.json())
+        .then(d => {
+          const m = d.data?.merchant || d.data || null
+          if (m) {
+            localStorage.setItem("retilo_merchant", JSON.stringify(m))
+            setMerchant(m)
+            setPhase("authorize")
+          } else {
+            setPhase("login")
+          }
+        })
+        .catch(() => setPhase("login"))
     } else {
       setPhase("login")
     }
   }, [clientId, redirectUri, codeChallenge])
+
+  // ── Google auth handler ───────────────────────────────────────────────────────
+  function handleGoogleAuth() {
+    // Pass the current OAuth page URL as state so the callback redirects back here
+    const returnTo = window.location.pathname + window.location.search
+    window.location.href = `${API_BASE}/v1/auth/google?state=${encodeURIComponent(returnTo)}`
+  }
 
   // ── Login handler ─────────────────────────────────────────────────────────────
   async function handleLogin(e) {
@@ -238,6 +261,30 @@ function OAuthAuthorizeInner() {
           {busy ? "Logging in…" : "Log in"}
         </button>
       </form>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "20px 0 16px" }}>
+        <div style={{ flex: 1, height: 1, background: CARD_BORDER }} />
+        <span style={{ fontSize: 12, color: TEXT_MUTED }}>or</span>
+        <div style={{ flex: 1, height: 1, background: CARD_BORDER }} />
+      </div>
+
+      <button
+        onClick={handleGoogleAuth}
+        style={{
+          width: "100%", padding: "11px 16px", background: "#fff",
+          border: `1px solid ${CARD_BORDER}`, borderRadius: 8,
+          fontSize: 14, fontWeight: 600, color: TEXT,
+          cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
+        }}
+      >
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.7 33.9 29.8 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.6 20-21 0-1.4-.1-2.7-.5-4z"/>
+          <path fill="#34A853" d="M6.3 14.7l7 5.1C15.1 15.9 19.2 13 24 13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3 16.3 3 9.7 7.9 6.3 14.7z"/>
+          <path fill="#FBBC05" d="M24 45c5.5 0 10.5-1.9 14.4-5l-6.6-5.5C29.8 36 27 37 24 37c-5.7 0-10.6-3.1-11.7-7.5l-7 5.4C8.9 41.3 15.9 45 24 45z"/>
+          <path fill="#EA4335" d="M44.5 20H24v8.5h11.8c-.9 2.5-2.6 4.6-4.9 6l6.6 5.5C41.4 36.4 45 30.8 45 24c0-1.4-.1-2.7-.5-4z"/>
+        </svg>
+        Continue with Google
+      </button>
     </>
   )
 
