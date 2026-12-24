@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 
 const PINK        = "oklch(0.58 0.24 350)"
@@ -25,7 +25,7 @@ const PERMISSIONS = [
   { icon: "👥", label: "View customer list" },
 ]
 
-export default function OAuthAuthorizePage() {
+function OAuthAuthorizeInner() {
   const params = useSearchParams()
   const router = useRouter()
 
@@ -298,4 +298,16 @@ export default function OAuthAuthorizePage() {
   )
 
   return null
+}
+
+export default function OAuthAuthorizePage() {
+  return (
+    <Suspense fallback={
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "oklch(0.985 0.003 350)" }}>
+        <p style={{ color: TEXT_MUTED }}>Loading…</p>
+      </div>
+    }>
+      <OAuthAuthorizeInner />
+    </Suspense>
+  )
 }
