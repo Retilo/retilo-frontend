@@ -325,12 +325,7 @@ function OAuthAuthorizeInner() {
           border: "1px solid oklch(0.91 0.008 350)",
           borderRadius: 12,
         }}>
-          <div style={{
-            width: 40, height: 40, borderRadius: 10, flexShrink: 0,
-            background: "linear-gradient(135deg, #c084fc 0%, #818cf8 100%)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 20,
-          }}>🤖</div>
+          <img src="/claude-icon.png" width={40} height={40} alt="Claude" style={{ borderRadius: 8, flexShrink: 0, objectFit: "cover" }} />
           <div>
             <div style={{ fontWeight: 700, fontSize: 15, color: "oklch(0.14 0.008 270)" }}>Claude</div>
             <div style={{ fontSize: 12, color: "oklch(0.55 0.008 270)" }}>wants to access your Retilo account</div>
